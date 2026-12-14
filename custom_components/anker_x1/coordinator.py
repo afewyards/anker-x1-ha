@@ -13,7 +13,7 @@ Block B  read_input_registers(10090, count=43)  → addresses 10090-10132
 Block C  read_input_registers(10156, count=60)  → addresses 10156-10215
 Block G  read_input_registers(10224, count=26)  → addresses 10224-10249  (backup power, module count)
 Block F  read_input_registers(10258, count=8)   → addresses 10258-10265  (battery lifetime totals)
-Block D  read_input_registers(10750, count=8)   → addresses 10750-10757  (serial, read once)
+Block D  read_input_registers(10750, count=10)  → addresses 10750-10759  (serial, read once)
 Block E  read_holding_registers(10060, count=21) → addresses 10060-10080  (work_mode, export/import power limit control)
 Block H  read_input_registers(10253, count=1)   → address  10253          (battery pack voltage)
 Block M  read_input_registers(10620, count=47)  → addresses 10620-10666  (external meter)
@@ -75,6 +75,7 @@ from .modbus_client import (
     decode_i16,
     decode_i32_le,
     decode_meter_voltages,
+    decode_serial,
     decode_string_lowbyte,
     decode_u16,
     decode_u32_le,
@@ -316,7 +317,7 @@ class AnkerX1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             g = rr_g.registers  # index 0 = address 10224
 
             # ----------------------------------------------------------
-            # Block D: serial string 10750-10757. Read-once identity data, so
+            # Block D: serial string 10750-10759. Read-once identity data, so
             # probe it a single time whatever the outcome; units that do not
             # implement it fall back to 10100 in the Block B decode below.
             # ----------------------------------------------------------
@@ -325,11 +326,11 @@ class AnkerX1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 serial_read = await read_optional(
                     self._client.read_input_registers,
                     10750,
-                    count=8,
+                    count=10,
                     **self._unit_kwargs,
                 )
                 if serial_read.registers is not None:
-                    self.serial = decode_string_lowbyte(serial_read.registers) or None
+                    self.serial = decode_serial(serial_read.registers) or None
                 else:
                     _LOGGER.debug(
                         "Serial register 10750 unavailable on %s:%s; using 10100",

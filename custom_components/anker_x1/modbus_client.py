@@ -263,6 +263,14 @@ def decode_string_lowbyte(words: Sequence[int]) -> str:
     return raw_bytes.decode("ascii", errors="replace").strip()
 
 
+def decode_serial(words: Sequence[int]) -> str:
+    """Decode the serial read at 10750; firmware 1.0.18.x starts it two registers later."""
+    words = list(words)
+    while words and words[0] == 0:
+        words.pop(0)
+    return decode_string_lowbyte(words)
+
+
 # ---------------------------------------------------------------------------
 # Encoder
 # ---------------------------------------------------------------------------

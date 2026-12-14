@@ -36,7 +36,12 @@ from .const import (
     WORK_MODE_VPP,
     valid_restore_work_mode,
 )
-from .modbus_client import decode_string_lowbyte, read_optional, unit_kwarg_name
+from .modbus_client import (
+    decode_serial,
+    decode_string_lowbyte,
+    read_optional,
+    unit_kwarg_name,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,14 +81,14 @@ async def _validate_connection(
         if identity.registers is not None:
             model = decode_string_lowbyte(identity.registers[0:10])
 
-        # Serial 10750–10757. Preferred over 10100 so that unique_id stays
+        # Serial 10750–10759. Preferred over 10100 so that unique_id stays
         # stable for installs already identified by it.
         serial_result = await read_optional(
-            client.read_input_registers, 10750, count=8, **unit
+            client.read_input_registers, 10750, count=10, **unit
         )
         serial = ""
         if serial_result.registers is not None:
-            serial = decode_string_lowbyte(serial_result.registers)
+            serial = decode_serial(serial_result.registers)
         if not serial and identity.registers is not None:
             serial = decode_string_lowbyte(identity.registers[10:22])
 

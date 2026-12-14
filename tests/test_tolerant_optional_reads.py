@@ -204,6 +204,16 @@ def test_pcs_serial_decodes_from_block_b_offset_10_to_22():
     assert modbus_client.decode_string_lowbyte(b[10:22]) == "X1H5KS2412345678"
 
 
+def test_serial_decodes_on_both_firmware_layouts():
+    """10750 holds the serial directly on 1.0.16.1; 1.0.18.8 shifts it to 10752."""
+    modbus_client = _import_modbus_client()
+    serial = _encode_string_lowbyte("TARH0EF101020062", 8)
+
+    assert modbus_client.decode_serial(serial + [0, 0]) == "TARH0EF101020062"
+    assert modbus_client.decode_serial([0, 0] + serial) == "TARH0EF101020062"
+    assert modbus_client.decode_serial([0] * 10) == ""
+
+
 def test_unpopulated_pcs_serial_decodes_to_empty_string():
     """A unit that leaves 10100 blank must stay 'serial unknown', not adopt ''."""
     modbus_client = _import_modbus_client()
@@ -362,7 +372,7 @@ def test_block_d_read_is_guarded_by_the_latch():
 
 
 def test_block_d_goes_through_read_optional():
-    assert _find_tolerant_read_calls(_coordinator_source()).get(10750) == 8
+    assert _find_tolerant_read_calls(_coordinator_source()).get(10750) == 10
 
 
 def test_block_d_no_longer_calls_read_input_registers_directly():
@@ -493,7 +503,7 @@ def test_config_flow_model_read_spans_10090_to_10111():
 
 
 def test_config_flow_serial_read_is_optional():
-    assert _find_tolerant_read_calls(_config_flow_source()).get(10750) == 8
+    assert _find_tolerant_read_calls(_config_flow_source()).get(10750) == 10
 
 
 def test_config_flow_soc_probe_stays_strict():
