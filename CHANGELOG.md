@@ -1,6 +1,18 @@
 # CHANGELOG
 
 
+## v0.9.1 (2026-12-14)
+
+### Bug Fixes
+
+- **serial**: Find the serial on firmware 1.0.18
+  ([`79bed61`](https://github.com/afewyards/anker-x1-ha/commit/79bed61352e80822394f56eb0e5ccebfd9f1a5da))
+
+Firmware 1.0.18.8 moved the serial two registers up, from 10750 to 10752, so we decoded an empty
+  string and the device fell back to its host:port identifier. We now read ten registers and skip
+  the leading empty ones, which works on both layouts.
+
+
 ## v0.9.0 (2026-11-18)
 
 ### Features
